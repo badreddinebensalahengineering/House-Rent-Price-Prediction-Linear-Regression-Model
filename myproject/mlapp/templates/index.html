@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction de loyer</title>
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #f5efe6 0%, #dce8f2 100%);
+            --panel: rgba(255, 255, 255, 0.92);
+            --border: #d6dde6;
+            --text: #16324f;
+            --accent: #0f6c7a;
+            --accent-dark: #0a4e59;
+            --success-bg: #e9f8ef;
+            --success-text: #17663a;
+            --error-bg: #fff0f0;
+            --error-text: #9f1d1d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .container {
+            width: min(100%, 560px);
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(22, 50, 79, 0.12);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        p {
+            margin: 0 0 24px;
+            line-height: 1.5;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 14px 18px;
+            background: var(--accent);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background: var(--accent-dark);
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 14px;
+        }
+
+        .result {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .error {
+            background: var(--error-bg);
+            color: var(--error-text);
+        }
+
+        .prediction {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Prediction du loyer</h1>
+        <p>Entrez les caracteristiques du logement pour tester le modele de regression.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div>
+                <label for="bhk">Nombre de chambres (BHK)</label>
+                <input id="bhk" type="number" step="any" name="bhk" value="{{ values.bhk }}" placeholder="Ex: 2" required>
+            </div>
+
+            <div>
+                <label for="size">Surface</label>
+                <input id="size" type="number" step="any" name="size" value="{{ values.size }}" placeholder="Ex: 1200" required>
+            </div>
+
+            <div>
+                <label for="bathroom">Nombre de salles de bain</label>
+                <input id="bathroom" type="number" step="any" name="bathroom" value="{{ values.bathroom }}" placeholder="Ex: 2" required>
+            </div>
+
+            <div>
+                <label for="rent">Loyer actuel</label>
+                <input id="rent" type="number" step="any" name="rent" value="{{ values.rent }}" placeholder="Ex: 15000" required>
+            </div>
+
+            <button type="submit">Lancer la prediction</button>
+        </form>
+
+        {% if prediction is not None %}
+        <div class="message result">
+            <strong>Resultat</strong>
+            <div class="prediction">{{ prediction|floatformat:2 }}</div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="message error">
+            {{ error }}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
